@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: astrotrade-postgres
+    restart: unless-stopped
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_USER: astrotrade
+      POSTGRES_PASSWORD: astrotrade_dev_only
+      POSTGRES_DB: astrotrade
+    volumes:
+      - astrotrade_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U astrotrade -d astrotrade']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  astrotrade_pgdata:

@@ -1,0 +1,52 @@
+name: CI Verification & Security Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      AUTH_SECRET: ci-only-placeholder-secret-at-least-32-characters-long
+      DATABASE_URL: pglite://.local-pgdata-ci
+      PUBLIC_RECOMMENDATIONS_ENABLED: 'false'
+      PERSONALIZED_ADVICE_ENABLED: 'false'
+      RESEARCH_LAB_ENABLED: 'false'
+      LIVE_BROKER_ENABLED: 'false'
+      AUTO_TRADING_ENABLED: 'false'
+      LIVE_MARKET_DATA_ENABLED: 'false'
+      REAL_EPHEMERIS_ENABLED: 'false'
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: TypeScript check
+        run: pnpm typecheck
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: Unit & integration tests
+        run: pnpm test
+
+      - name: Production dependency audit
+        run: pnpm audit --prod
+
+      - name: Next.js production build
+        run: pnpm build
