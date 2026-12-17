@@ -94,7 +94,7 @@ export function IndicatorsWorkbenchClient({
       >
         <div>
           <label htmlFor="indSymbol" className="block text-xs font-medium text-slate-700">
-            Synthetic Instrument
+            {series.status === 'DELAYED' ? 'India Instrument (Delayed)' : 'Synthetic Instrument'}
           </label>
           <select
             id="indSymbol"

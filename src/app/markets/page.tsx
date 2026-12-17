@@ -24,6 +24,8 @@ export default async function MarketsPage() {
     barsCount: 90,
   });
 
+  const isDelayedFeed = series.status === 'DELAYED';
+
   return (
     <AppShell user={user}>
       <div className="space-y-6">
@@ -31,14 +33,19 @@ export default async function MarketsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h1 className="text-xl font-bold text-slate-900">
-                Market Overview (Synthetic Instruments)
+                {isDelayedFeed
+                  ? 'Market Overview (India Delayed Prototype Feed)'
+                  : 'Market Overview (Synthetic Instruments)'}
               </h1>
               <p className="mt-1 text-sm text-slate-600">
-                Deterministic seeded NSE/BSE fixtures via `MockMarketDataProvider`. Personal broker
+                India NSE/BSE instruments via <code>{provider.providerName}</code>. Personal broker
                 API feeds are never redistributed here.
               </p>
             </div>
-            <StatusPill label="DEMO / SIMULATED" variant="demo" />
+            <StatusPill
+              label={isDelayedFeed ? 'DELAYED (~15M PROTOTYPE)' : 'DEMO / SIMULATED'}
+              variant="demo"
+            />
           </div>
         </section>
 

@@ -69,6 +69,10 @@ export class MockAIExplanationProvider implements AIExplanationProvider {
       limitationsAndCaveats.push(
         'Market data is SIMULATED synthetic fixture data; do not treat these values as live NSE/BSE prices.',
       );
+    } else if (market.status === 'DELAYED') {
+      limitationsAndCaveats.push(
+        'Market data uses a DELAYED (~15m) prototype feed; do not treat these values as live exchange execution prices.',
+      );
     }
     if (market.isStale) {
       limitationsAndCaveats.push(
@@ -101,8 +105,15 @@ export class MockAIExplanationProvider implements AIExplanationProvider {
       ? ` Optional sanitized Vedic snapshot (${astrology.ayanamsa}, ${astrology.isMock ? 'mock' : 'ephemeris'}) lists Sun in ${astrology.sunSign} and Moon in ${astrology.moonSign}.`
       : '';
 
+    const feedDescriptor =
+      market.status === 'SIMULATED'
+        ? `${market.status} synthetic data`
+        : market.status === 'DELAYED'
+          ? `${market.status} prototype data`
+          : `${market.status} data`;
+
     const summary =
-      `For ${market.symbol} (${market.exchange}) using ${market.status} synthetic data, the latest close is ${priceSnippet} and RSI(${market.rsiPeriod}) is ${rsiSnippet}.${astroSnippet} ${
+      `For ${market.symbol} (${market.exchange}) using ${feedDescriptor}, the latest close is ${priceSnippet} and RSI(${market.rsiPeriod}) is ${rsiSnippet}.${astroSnippet} ${
         market.isStale ? 'Warning: the supplied market snapshot is marked stale.' : ''
       }`.trim();
 

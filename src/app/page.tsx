@@ -4,6 +4,7 @@ import { getDb } from '@/db/client';
 import { getServerConfig } from '@/lib/env';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { getSessionUser } from '@/modules/auth/session';
+import { getMarketDataProvider } from '@/modules/market-data/service';
 import { getPaperPortfolioSummary } from '@/modules/paper-trading/service';
 import { getBirthProfileForUser } from '@/modules/privacy/service';
 import { sbGetBirthProfile } from '@/modules/supabase/data';
@@ -31,10 +32,35 @@ export default async function OverviewPage() {
       ])
     : [null, null];
 
+  const marketQuotes =
+    config.marketDataPrototypeFeed === 'yahoo-delayed'
+      ? await (async () => {
+          const provider = getMarketDataProvider();
+          const instruments = await provider.listInstruments();
+          return Promise.all(instruments.map((inst) => provider.getQuote(inst.instrumentId)));
+        })()
+      : null;
+
+  const quotePriceBySymbol = new Map((marketQuotes ?? []).map((q) => [q.symbol, q.price] as const));
   const demoCash = paperSummary?.account.cashBalanceInr ?? PHASE1_SAMPLE_PORTFOLIO.cashBalanceInr;
   const demoEquity = paperSummary
-    ? paperSummary.positions.reduce((sum, pos) => sum + pos.quantity * pos.averagePriceInr, 0)
+    ? paperSummary.positions.reduce(
+        (sum, pos) =>
+          sum + pos.quantity * (quotePriceBySymbol.get(pos.symbol) ?? pos.averagePriceInr),
+        0,
+      )
     : PHASE1_SAMPLE_PORTFOLIO.simulatedEquityInr;
+  const isDelayedFeed = Boolean(marketQuotes?.some((q) => q.status === 'DELAYED'));
+  const snapshotItems = marketQuotes
+    ? marketQuotes.slice(0, 4).map((q) => ({
+        instrumentId: q.instrumentId,
+        symbol: q.symbol,
+        exchange: q.exchange,
+        status: q.status === 'DELAYED' ? 'DELAYED (~15M)' : q.status,
+        lastPrice: q.price,
+        changePct: q.changePct,
+      }))
+    : PHASE1_SAMPLE_INSTRUMENTS.slice(0, 4);
 
   return (
     <AppShell user={user}>
@@ -53,9 +79,12 @@ export default async function OverviewPage() {
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 Informational prototype combining reproducible Vedic birth-chart conventions,
-                versioned Muhurat schedules, and synthetic NSE/BSE market data. This platform does
-                not provide stock-specific BUY/SELL/HOLD recommendations, personalised financial
-                advice, or live broker execution.
+                versioned Muhurat schedules, and{' '}
+                {isDelayedFeed
+                  ? '~15m delayed India NSE/BSE prototype quotes'
+                  : 'synthetic NSE/BSE market data'}
+                . This platform does not provide stock-specific BUY/SELL/HOLD recommendations,
+                personalised financial advice, or live broker execution.
               </p>
             </div>
 
@@ -153,7 +182,11 @@ export default async function OverviewPage() {
         <section className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">Synthetic Market Snapshot</h2>
+              <h2 className="text-base font-semibold text-slate-900">
+                {isDelayedFeed
+                  ? 'India Market Snapshot (Delayed Prototype)'
+                  : 'Synthetic Market Snapshot'}
+              </h2>
               <Link
                 href="/markets"
                 className="text-xs font-semibold text-indigo-700 hover:underline"
@@ -162,7 +195,7 @@ export default async function OverviewPage() {
               </Link>
             </div>
             <div className="mt-3 divide-y divide-slate-100">
-              {PHASE1_SAMPLE_INSTRUMENTS.slice(0, 4).map((item) => (
+              {snapshotItems.map((item) => (
                 <div
                   key={item.instrumentId}
                   className="flex items-center justify-between py-2.5 text-sm"

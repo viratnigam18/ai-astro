@@ -22,6 +22,7 @@ const ServerEnvSchema = z.object({
   LIVE_MARKET_DATA_ENABLED: BooleanFlagSchema,
   REAL_EPHEMERIS_ENABLED: BooleanFlagSchema,
 
+  MARKET_DATA_PROTOTYPE_FEED: z.enum(['mock', 'yahoo-delayed']).optional().default('mock'),
   AI_PROVIDER: z.enum(['mock', 'openai', 'gemini']).default('mock'),
   AI_API_KEY: z.string().optional().default(''),
 });
@@ -46,6 +47,7 @@ export interface ServerConfig {
   databaseUrl: string;
   authSecret: string;
   appBaseUrl: string;
+  marketDataPrototypeFeed: 'mock' | 'yahoo-delayed';
   aiProvider: 'mock' | 'openai' | 'gemini';
   hasAiApiKey: boolean;
   flags: FeatureFlags;
@@ -82,6 +84,7 @@ export function getServerConfig(env: NodeJS.ProcessEnv = process.env): ServerCon
     databaseUrl: parsed.DATABASE_URL,
     authSecret,
     appBaseUrl: parsed.APP_BASE_URL,
+    marketDataPrototypeFeed: parsed.MARKET_DATA_PROTOTYPE_FEED,
     aiProvider: parsed.AI_PROVIDER,
     hasAiApiKey: Boolean(parsed.AI_API_KEY && parsed.AI_API_KEY.trim().length > 0),
     flags: {

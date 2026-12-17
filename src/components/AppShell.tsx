@@ -101,7 +101,7 @@ export function AppShell({
           <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-950/40 p-2.5 text-amber-200">
             <p className="font-semibold">Not a Broker / Not Live</p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-amber-200/80">
-              Synthetic data only. No stock recommendations or live broker execution.
+              Prototype / demo analytics only. No stock recommendations or live broker execution.
             </p>
           </div>
           {user ? (

@@ -18,6 +18,8 @@ export default async function IndicatorsPage() {
     barsCount: 90,
   });
 
+  const isDelayedFeed = series.status === 'DELAYED';
+
   return (
     <AppShell user={user}>
       <div className="space-y-6">
@@ -26,13 +28,16 @@ export default async function IndicatorsPage() {
             <div>
               <h1 className="text-xl font-bold text-slate-900">Educational Technical Indicators</h1>
               <p className="mt-1 text-sm text-slate-600">
-                Deterministic SMA, EMA, RSI, MACD, Bollinger Bands, and ATR computed over synthetic
-                fixtures with full parameter and limitation disclosures.
+                Deterministic SMA, EMA, RSI, MACD, Bollinger Bands, and ATR computed over{' '}
+                <code>{series.provider}</code> with full parameter and limitation disclosures.
               </p>
             </div>
             <div className="flex gap-1.5">
               <StatusPill label="DETERMINISTIC MATH" variant="info" />
-              <StatusPill label="SIMULATED DATA" variant="demo" />
+              <StatusPill
+                label={isDelayedFeed ? 'DELAYED (~15M PROTOTYPE)' : 'SIMULATED DATA'}
+                variant="demo"
+              />
             </div>
           </div>
         </section>

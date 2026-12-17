@@ -129,6 +129,12 @@ export function validateGroundedExplanation(
       422,
     );
   }
+  if (context.market.status === 'DELAYED' && !caveatsJoined.includes('delayed')) {
+    throw new AIExplanationError(
+      'AI output rejected: failed to disclose DELAYED market data status.',
+      422,
+    );
+  }
   if (
     context.market.isStale &&
     (!explanation.dataQualityFlags.isStaleMarket || !caveatsJoined.includes('stale'))

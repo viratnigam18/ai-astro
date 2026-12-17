@@ -130,7 +130,8 @@ export function MarketChartClient({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold text-slate-900">
-            {series.symbol} ({series.exchange}) — 1D Synthetic Candlesticks
+            {series.symbol} ({series.exchange}) — 1D{' '}
+            {series.status === 'DELAYED' ? 'Delayed Prototype' : 'Synthetic'} Candlesticks
           </h3>
           <p className="text-xs text-slate-500 tabular-nums">
             Provider: {series.provider} • Currency: {series.currency} • Event:{' '}
@@ -138,7 +139,10 @@ export function MarketChartClient({
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          <StatusPill label={series.status} variant="demo" />
+          <StatusPill
+            label={series.status === 'DELAYED' ? 'DELAYED (~15M PROTOTYPE)' : series.status}
+            variant="demo"
+          />
           {series.isStale && <StatusPill label="STALE DATA" variant="not-live" />}
           {series.adjustedForCorporateActions && (
             <StatusPill label="CORP ACTION ADJUSTED" variant="info" />

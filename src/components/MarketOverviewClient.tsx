@@ -53,10 +53,13 @@ export function MarketOverviewClient({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div>
           <p className="text-sm font-semibold text-slate-900">
-            Synthetic NSE/BSE Market Provider (`MockMarketDataProvider`)
+            {series.status === 'DELAYED'
+              ? 'India NSE/BSE Delayed Prototype Provider'
+              : 'Synthetic NSE/BSE Market Provider'}{' '}
+            (<code>{series.provider}</code>)
           </p>
           <p className="text-xs text-slate-600">
-            Click any instrument to load deterministic OHLCV candles and provenance metadata.
+            Click any instrument to load OHLCV candles, indicator values, and provenance metadata.
           </p>
         </div>
 
@@ -150,8 +153,14 @@ export function MarketOverviewClient({
                   <tr>
                     <th className="px-4 py-3 font-semibold">Instrument</th>
                     <th className="px-4 py-3 font-semibold">Exchange</th>
-                    <th className="px-4 py-3 font-semibold text-right">Sample Price (INR)</th>
-                    <th className="px-4 py-3 font-semibold text-right">Simulated Change</th>
+                    <th className="px-4 py-3 font-semibold text-right">
+                      {quotes[0]?.status === 'DELAYED'
+                        ? 'Delayed Price (INR)'
+                        : 'Sample Price (INR)'}
+                    </th>
+                    <th className="px-4 py-3 font-semibold text-right">
+                      {quotes[0]?.status === 'DELAYED' ? 'Daily Change' : 'Simulated Change'}
+                    </th>
                     <th className="px-4 py-3 font-semibold">Status &amp; Provenance</th>
                   </tr>
                 </thead>
@@ -186,7 +195,10 @@ export function MarketOverviewClient({
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <StatusPill label={inst.status} variant="demo" />
+                            <StatusPill
+                              label={inst.status === 'DELAYED' ? 'DELAYED (~15M)' : inst.status}
+                              variant="demo"
+                            />
                             <span className="text-[11px] text-slate-500">{inst.provider}</span>
                           </div>
                           <p className="mt-0.5 text-[11px] text-slate-400 tabular-nums">

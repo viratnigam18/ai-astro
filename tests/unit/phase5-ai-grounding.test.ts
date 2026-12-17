@@ -102,4 +102,25 @@ describe('Phase 5 Unit — Grounded AI Explanations & Hallucination Rejection', 
       }),
     ).toThrow(/STALE/);
   });
+
+  it('requires explicit disclosure when market status is DELAYED prototype data', async () => {
+    const delayedContext: GroundedAIContext = {
+      ...baseContext,
+      market: {
+        ...baseContext.market,
+        status: 'DELAYED',
+        provider: 'YahooFinanceDelayedPrototype',
+      },
+    };
+    const provider = new MockAIExplanationProvider();
+    const validForDelayed = await provider.explain(delayedContext);
+    expect(() => validateGroundedExplanation(delayedContext, validForDelayed)).not.toThrow();
+
+    expect(() =>
+      validateGroundedExplanation(delayedContext, {
+        ...validForDelayed,
+        limitationsAndCaveats: ['Educational summary only.'],
+      }),
+    ).toThrow(/DELAYED/);
+  });
 });

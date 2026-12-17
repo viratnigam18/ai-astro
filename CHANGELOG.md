@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased] — Phases 0–8 (Compliance-Gated Prototype)
 
+### Prototype India Delayed Market Feed & Supabase Paper Trading Persistence
+- Connected `/paper-trading`, `/api/paper/*`, and `/` balance cards to Supabase Postgres with atomic `SECURITY INVOKER` RPC (`execute_paper_order`) and RLS policies while preserving the local Drizzle/PGlite fallback.
+- Added opt-in `YahooDelayedMarketDataProvider` (`MARKET_DATA_PROTOTYPE_FEED=yahoo-delayed`, default `mock` in code/tests) in `src/modules/market-data/yahoo-provider.ts` with shared India NSE/BSE catalog (`src/modules/market-data/catalog.ts`), TTL caching, NSE market-hours-aware staleness checks, automatic `MockMarketDataProvider` fallback, explicit `DELAYED` AI/UI disclosures, and mark-to-market simulated P&L on `/paper-trading`. `LIVE_MARKET_DATA_ENABLED` remains locked `false` pending exchange-authorised commercial vendor approval (TrueData).
+
 ### Phase 8 — Production-Readiness Review (No Live-Trading Approval)
 - Added [`docs/PRODUCTION_READINESS_REVIEW.md`](docs/PRODUCTION_READINESS_REVIEW.md) covering the threat model, penetration test scope, DPDP retention/deletion review, secrets/key rotation, backup/incident playbook, accessibility/load plan, and legal/vendor/broker sign-off gates.
 - Added [`.github/workflows/ci.yml`](.github/workflows/ci.yml) CI pipeline (`format:check`, `typecheck`, `lint`, `test`, `pnpm audit --prod`, `build`), [`src/db/seed.ts`](src/db/seed.ts) idempotent seed script (`pnpm db:seed`), and full end-to-end smoke suite [`tests/e2e/full-mvp-smoke.spec.ts`](tests/e2e/full-mvp-smoke.spec.ts).

@@ -173,6 +173,17 @@ export function PaperTradingClient({
   }
 
   const selectedQuote = quotes.find((q) => q.symbol === symbol);
+  const quoteBySymbol = new Map(quotes.map((q) => [q.symbol, q]));
+  const totalHoldingsValue = positions.reduce((sum, pos) => {
+    const ltp = quoteBySymbol.get(pos.symbol)?.price ?? pos.averagePriceInr;
+    return sum + pos.quantity * ltp;
+  }, 0);
+  const totalCostBasis = positions.reduce(
+    (sum, pos) => sum + pos.quantity * pos.averagePriceInr,
+    0,
+  );
+  const totalUnrealizedPnl = totalHoldingsValue - totalCostBasis;
+  const isDelayedFeed = selectedQuote?.status === 'DELAYED';
 
   return (
     <div className="space-y-6">
@@ -193,6 +204,28 @@ export function PaperTradingClient({
             connection.
           </p>
 
+          <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs">
+            <div>
+              <p className="text-[11px] font-medium text-slate-500">Holdings MTM</p>
+              <p className="mt-0.5 font-mono font-bold text-slate-900 tabular-nums">
+                ₹{totalHoldingsValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-slate-500">Unrealized P&amp;L</p>
+              <p
+                className={`mt-0.5 font-mono font-bold tabular-nums ${
+                  totalUnrealizedPnl >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                }`}
+              >
+                {totalUnrealizedPnl >= 0 ? '+' : '-'}₹
+                {Math.abs(totalUnrealizedPnl).toLocaleString('en-IN', {
+                  minimumFractionDigits: 2,
+                })}
+              </p>
+            </div>
+          </div>
+
           <div className="border-t border-slate-100 pt-3">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Simulated Positions ({positions.length})
@@ -201,22 +234,33 @@ export function PaperTradingClient({
               <p className="mt-2 text-xs text-slate-500">No simulated positions held yet.</p>
             ) : (
               <div className="mt-2 space-y-2">
-                {positions.map((pos) => (
-                  <div
-                    key={pos.id}
-                    className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
-                  >
-                    <div>
-                      <p className="font-semibold text-slate-900">{pos.symbol}</p>
-                      <p className="text-slate-500 tabular-nums">
-                        Avg ₹{pos.averagePriceInr.toFixed(2)}
-                      </p>
+                {positions.map((pos) => {
+                  const currentPrice = quoteBySymbol.get(pos.symbol)?.price ?? pos.averagePriceInr;
+                  const pnl = (currentPrice - pos.averagePriceInr) * pos.quantity;
+                  return (
+                    <div
+                      key={pos.id}
+                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold text-slate-900">
+                          {pos.symbol}{' '}
+                          <span className="font-normal text-slate-500">({pos.quantity} qty)</span>
+                        </p>
+                        <p className="text-slate-500 tabular-nums">
+                          Avg ₹{pos.averagePriceInr.toFixed(2)} • Now ₹{currentPrice.toFixed(2)}
+                        </p>
+                      </div>
+                      <span
+                        className={`font-mono font-bold tabular-nums ${
+                          pnl >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                        }`}
+                      >
+                        {pnl >= 0 ? '+' : '-'}₹{Math.abs(pnl).toFixed(2)}
+                      </span>
                     </div>
-                    <span className="font-mono font-bold text-slate-900 tabular-nums">
-                      {pos.quantity} qty
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -233,9 +277,10 @@ export function PaperTradingClient({
                 Simulated Order Ticket (Practice Only)
               </h2>
               <p className="text-xs text-slate-600">
-                Ref. Synthetic Price:{' '}
+                Ref. {isDelayedFeed ? 'Delayed' : 'Synthetic'} Price:{' '}
                 <strong className="tabular-nums">₹{selectedQuote?.price.toFixed(2) ?? '—'}</strong>{' '}
-                (SIMULATED)
+                ({isDelayedFeed ? 'DELAYED · PROTOTYPE' : 'SIMULATED'})
+                {selectedQuote ? ` • ${selectedQuote.provider}` : ''}
               </p>
             </div>
             <StatusPill label="NO REAL EXECUTION" variant="not-live" />
@@ -360,8 +405,9 @@ export function PaperTradingClient({
                 className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600"
               />
               <span>
-                I confirm this is a <strong>PAPER / SIMULATED</strong> practice order using
-                synthetic prices and fake INR balance.
+                I confirm this is a <strong>PAPER / SIMULATED</strong> practice order using{' '}
+                {isDelayedFeed ? 'delayed prototype NSE/BSE quotes' : 'synthetic prices'} and fake
+                INR balance.
               </span>
             </label>
           </div>

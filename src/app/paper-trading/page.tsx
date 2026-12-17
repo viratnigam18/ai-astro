@@ -29,6 +29,8 @@ export default async function PaperTradingPage() {
     : null;
   const brokerCapabilities = getBrokerAdapter().getCapabilities();
 
+  const isDelayedFeed = quotes.some((q) => q.status === 'DELAYED');
+
   return (
     <AppShell user={user}>
       <div className="space-y-6">
@@ -39,11 +41,16 @@ export default async function PaperTradingPage() {
                 Paper Trading &amp; Order Simulation
               </h1>
               <p className="mt-1 text-sm text-slate-600">
-                Practice simulated orders using synthetic market data and fake INR balance. Zero
-                real funds, zero broker credentials, and zero live exchange calls.
+                Practice simulated orders using{' '}
+                {isDelayedFeed
+                  ? '~15m delayed India NSE/BSE prototype quotes'
+                  : 'synthetic market data'}{' '}
+                and fake INR balance. Zero real funds, zero broker credentials, and zero live
+                exchange calls.
               </p>
             </div>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
+              {isDelayedFeed && <StatusPill label="DELAYED QUOTES (PROTOTYPE)" variant="info" />}
               <StatusPill label="PAPER / SIMULATED" variant="demo" />
               <StatusPill label="NO LIVE BROKER" variant="not-live" />
             </div>
