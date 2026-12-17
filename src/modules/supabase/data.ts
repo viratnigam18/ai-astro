@@ -1,9 +1,6 @@
 import 'server-only';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import {
-  CURRENT_POLICY_VERSION,
-  type ConsentPurpose,
-} from '@/modules/consent/service';
+import { CURRENT_POLICY_VERSION, type ConsentPurpose } from '@/modules/consent/service';
 import { BirthProfileInputSchema, type BirthProfileInput } from '@/modules/privacy/schemas';
 
 export interface AppBirthProfile {
@@ -295,7 +292,11 @@ export async function sbDeleteBirthProfile(userId: string): Promise<boolean> {
 export async function sbExportUserData(userId: string) {
   const supabase = await createSupabaseServerClient();
   const [{ data: profile }, birthProfile, consentHistory, { data: audits }] = await Promise.all([
-    supabase.from('profiles').select('id, email, name, role, created_at, updated_at').eq('id', userId).maybeSingle(),
+    supabase
+      .from('profiles')
+      .select('id, email, name, role, created_at, updated_at')
+      .eq('id', userId)
+      .maybeSingle(),
     sbGetBirthProfile(userId),
     sbGetConsentHistory(userId),
     supabase

@@ -105,7 +105,7 @@ export async function getSessionUser(db: AppDatabase): Promise<SessionUser | nul
     const metaName =
       typeof user.user_metadata?.name === 'string' && user.user_metadata.name.trim().length > 0
         ? user.user_metadata.name.trim()
-        : user.email.split('@')[0] ?? 'User';
+        : (user.email.split('@')[0] ?? 'User');
 
     return {
       id: user.id,

@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       const fallbackName =
         typeof data.user.user_metadata?.name === 'string'
           ? data.user.user_metadata.name
-          : data.user.email.split('@')[0] ?? 'User';
+          : (data.user.email.split('@')[0] ?? 'User');
 
       const user = await sbEnsureProfile({
         id: data.user.id,

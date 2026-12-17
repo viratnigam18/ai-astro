@@ -36,8 +36,7 @@ export function BirthProfileForm({
 }) {
   const router = useRouter();
   const initialParts = useMemo(
-    () =>
-      parseBirthPlaceParts(initialProfile?.birthPlace ?? 'Mumbai, Maharashtra, India'),
+    () => parseBirthPlaceParts(initialProfile?.birthPlace ?? 'Mumbai, Maharashtra, India'),
     [initialProfile?.birthPlace],
   );
 
@@ -93,8 +92,7 @@ export function BirthProfileForm({
   const availableCities = activeStateObj?.cities ?? [];
   const activeCityObj = availableCities.find((c) => c.name === citySelect);
 
-  const resolvedCountry =
-    countrySelect === OTHER_OPTION ? customCountry.trim() : countrySelect;
+  const resolvedCountry = countrySelect === OTHER_OPTION ? customCountry.trim() : countrySelect;
   const resolvedState = stateSelect === OTHER_OPTION ? customState.trim() : stateSelect;
   const resolvedCity = citySelect === OTHER_OPTION ? customCity.trim() : citySelect;
   const composedBirthPlace = [resolvedCity, resolvedState, resolvedCountry]

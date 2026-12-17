@@ -4,8 +4,10 @@ import { getDb } from '@/db/client';
 import { getServerConfig } from '@/lib/env';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { getSessionUser } from '@/modules/auth/session';
+import { getPaperPortfolioSummary } from '@/modules/paper-trading/service';
 import { getBirthProfileForUser } from '@/modules/privacy/service';
 import { sbGetBirthProfile } from '@/modules/supabase/data';
+import { sbGetPaperPortfolioSummary } from '@/modules/supabase/paper-trading';
 import {
   PHASE1_SAMPLE_INSTRUMENTS,
   PHASE1_SAMPLE_MUHURAT_SLOTS,
@@ -20,11 +22,19 @@ export default async function OverviewPage() {
   const db = await getDb();
   const user = await getSessionUser(db);
   const config = getServerConfig();
-  const birthProfile = user
-    ? isSupabaseConfigured()
-      ? await sbGetBirthProfile(user.id)
-      : await getBirthProfileForUser(db, user.id)
-    : null;
+  const [birthProfile, paperSummary] = user
+    ? await Promise.all([
+        isSupabaseConfigured() ? sbGetBirthProfile(user.id) : getBirthProfileForUser(db, user.id),
+        isSupabaseConfigured()
+          ? sbGetPaperPortfolioSummary(user.id)
+          : getPaperPortfolioSummary(db, user.id),
+      ])
+    : [null, null];
+
+  const demoCash = paperSummary?.account.cashBalanceInr ?? PHASE1_SAMPLE_PORTFOLIO.cashBalanceInr;
+  const demoEquity = paperSummary
+    ? paperSummary.positions.reduce((sum, pos) => sum + pos.quantity * pos.averagePriceInr, 0)
+    : PHASE1_SAMPLE_PORTFOLIO.simulatedEquityInr;
 
   return (
     <AppShell user={user}>
@@ -94,14 +104,11 @@ export default async function OverviewPage() {
               <StatusPill label="SIMULATED" variant="demo" />
             </div>
             <p className="mt-3 text-2xl font-bold text-slate-900 tabular-nums">
-              ₹
-              {(
-                PHASE1_SAMPLE_PORTFOLIO.cashBalanceInr + PHASE1_SAMPLE_PORTFOLIO.simulatedEquityInr
-              ).toLocaleString('en-IN')}
+              ₹{(demoCash + demoEquity).toLocaleString('en-IN')}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Fake INR cash (₹{PHASE1_SAMPLE_PORTFOLIO.cashBalanceInr.toLocaleString('en-IN')}) +
-              sample equity. Zero real funds.
+              Fake INR cash (₹{demoCash.toLocaleString('en-IN')}) + simulated equity (₹
+              {demoEquity.toLocaleString('en-IN')}). Zero real funds.
             </p>
           </div>
 

@@ -9,11 +9,7 @@ import {
   getLatestConsentsForUser,
   recordConsentDecision,
 } from '@/modules/consent/service';
-import {
-  sbGetConsentHistory,
-  sbGetLatestConsents,
-  sbRecordConsent,
-} from '@/modules/supabase/data';
+import { sbGetConsentHistory, sbGetLatestConsents, sbRecordConsent } from '@/modules/supabase/data';
 
 const UpdateConsentSchema = z.object({
   purpose: z.enum(['terms_privacy', 'birth_data_processing', 'educational_analytics']),

@@ -1,10 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
 import { getDb } from '@/db/client';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { getSessionUser } from '@/modules/auth/session';
 import { getBrokerAdapter } from '@/modules/broker-adapter/service';
 import { getMarketDataProvider } from '@/modules/market-data/service';
 import { getPaperPortfolioSummary } from '@/modules/paper-trading/service';
+import { sbGetPaperPortfolioSummary } from '@/modules/supabase/paper-trading';
 import { AppShell } from '@/components/AppShell';
 import { PaperTradingClient } from '@/components/PaperTradingClient';
 import { StatusPill } from '@/components/StatusPill';
@@ -20,7 +22,11 @@ export default async function PaperTradingPage() {
     instruments.map((inst) => marketProvider.getQuote(inst.instrumentId)),
   );
 
-  const portfolio = user ? await getPaperPortfolioSummary(db, user.id) : null;
+  const portfolio = user
+    ? isSupabaseConfigured()
+      ? await sbGetPaperPortfolioSummary(user.id)
+      : await getPaperPortfolioSummary(db, user.id)
+    : null;
   const brokerCapabilities = getBrokerAdapter().getCapabilities();
 
   return (
